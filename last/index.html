@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17113e">
+<title>BeMyVoice · LSEC</title>
+<style>
+:root{--navy:#123047;--ink:#183247;--muted:#607486;--teal:#087f8c;--mint:#dff5ef;--bg:#f3f7fa;--line:#dbe5eb;--white:#fff;--amber:#fff2d7;--red:#9e3434}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:28px max(18px,calc((100% - 1160px)/2)) 24px}header .kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:#92e4d6;font-weight:800}h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;margin:7px 0}header p{max-width:780px;color:#dceaf1;margin:12px 0 0}
+main{max-width:1160px;margin:22px auto;padding:0 16px 40px}.notice{padding:14px 16px;border-radius:13px;background:var(--amber);border:1px solid #ecd49c;margin-bottom:18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:#e6eef3;color:var(--ink)}.tab.active{background:var(--teal);color:white}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 5px 18px #12304708;margin-bottom:16px}h2{font-size:1.15rem;margin:0 0 8px}h3{font-size:1rem;margin:15px 0 7px}.muted{color:var(--muted);font-size:.91rem}.camera{background:#0b1821;aspect-ratio:4/3;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scaleX(-1)}.placeholder{position:absolute;text-align:center;color:#e2edf4;padding:20px}.status{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.88rem;margin:9px 0}.dot{height:9px;width:9px;border-radius:50%;background:#a3b0bc}.dot.on{background:#0aa578}
+button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:.93rem;font-weight:750;cursor:pointer;background:#e7eef3;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--teal);color:white}.danger{background:#fbe9e9;color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}.result{padding:14px;background:#e6f6f3;border-radius:12px;margin-top:12px}.result .eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#376b69}.result strong{display:block;font-size:1.15rem;margin:3px 0}.tag{display:inline-block;background:#eaf0f4;border-radius:99px;padding:3px 9px;font-size:.78rem;color:#43586a}
+label{display:block;font-weight:700;font-size:.9rem;margin:11px 0 5px}input,textarea,select{width:100%;font:inherit;border:1px solid #cbd8e0;border-radius:10px;padding:10px;background:white;color:var(--ink)}textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.video-box{border:1px dashed #bdcdd6;border-radius:12px;min-height:150px;display:grid;place-items:center;padding:15px;text-align:center;background:#f9fbfc}.video-box video{transform:none;max-height:280px;width:auto;max-width:100%;border-radius:8px}.video-box iframe{width:100%;aspect-ratio:16/9;border:0}.list{list-style:none;padding:0;margin:0}.list li{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;justify-content:space-between;align-items:center}.list small{color:var(--muted)}.metric{background:#f0f5f8;border-radius:11px;padding:12px}.metric b{display:block;font-size:1.3rem}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.section-note{border-left:4px solid var(--teal);padding:10px 12px;background:#eef8f7;border-radius:0 9px 9px 0}.checklist li{margin:7px 0}footer{color:var(--muted);font-size:.84rem;margin-top:20px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}header{padding:24px 18px}.two{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.card{padding:15px}.tabs button{flex:1}}
+
+/* BeMyVoice — bold youth-focused design; visual-only overrides */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--navy:#17113e;--ink:#211d42;--muted:#686482;--teal:#6b36ed;--mint:#e9fff5;--bg:#f7f5ff;--line:#e5def8;--white:#fff;--amber:#fff4d8;--red:#ad295d}
+body{font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 8% 6%,#eee7ff 0,transparent 32%),radial-gradient(ellipse at 98% 30%,#e1fff2 0,transparent 28%),var(--bg)}
+header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#17113e 0%,#382080 55%,#6028cf 100%);padding-top:45px;padding-bottom:47px}
+header:before{content:'';position:absolute;width:380px;height:380px;right:-60px;top:-165px;border:65px solid #b5ff62;border-radius:50%;opacity:.9;z-index:-1;transform:rotate(-25deg)}
+header:after{content:'';position:absolute;width:175px;height:175px;right:22%;bottom:-140px;background:#ff72c7;border-radius:40px;transform:rotate(27deg);opacity:.8;z-index:-1}
+header .kicker{color:#c7ff70;font-size:.82rem;letter-spacing:.16em} .kicker-pill{display:inline-block;border:1px solid #d6ff94;border-radius:100px;padding:3px 10px;margin-left:8px;letter-spacing:.08em}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:-.035em}h1{font-size:clamp(3.2rem,9vw,6.5rem);letter-spacing:-.085em;margin:14px 0 6px;font-weight:700;line-height:1.05}.hero-spark{color:#c7ff70;font-size:.65em;vertical-align:top;display:inline-block;transform:rotate(-15deg);margin-left:9px}
+header p{font-size:clamp(1rem,2vw,1.2rem);line-height:1.6;max-width:680px;color:#f0eaff}header p strong{color:#c7ff70}
+main{margin-top:25px}.notice{background:#fff8e9;border:1px solid #ffdc96;border-left:5px solid #ffb03b;border-radius:15px;box-shadow:0 6px 22px #2212480a}
+.tabs{gap:9px;padding:7px;background:#ebe5ff;border-radius:19px;margin-bottom:22px}.tabs button{flex:1;min-width:145px;border-radius:13px;padding:13px 16px}.tab{background:transparent;color:#4a3d78}.tab.active{background:#20134f;color:#fff;box-shadow:0 5px 12px #21134435}
+.card{border:1px solid #e9e3f7;border-radius:23px;padding:23px;box-shadow:0 12px 34px #291a600d;background:#ffffffed;transition:box-shadow .2s}.card:hover{box-shadow:0 16px 42px #291a6018}h2{font-size:1.32rem;color:#20134f}h3{color:#342165}
+button{border-radius:13px;background:#eee9fb;color:#332365;transition:transform .15s,box-shadow .15s,background .15s}button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px #3720791c}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a7ef61;outline-offset:2px}
+.primary{background:#6b36ed;color:white;box-shadow:0 4px 12px #6b36ed32}.primary:hover:not(:disabled){background:#5728cf}.danger{background:#ffe9f2;color:#9d2557}
+.camera{border-radius:19px;background:radial-gradient(circle at 40% 40%,#342b5c,#141028);border:3px solid #282052;box-shadow:inset 0 0 0 1px #ffffff17}.placeholder{font-weight:700;color:#e9e2ff}.dot.on{background:#a8ff64;box-shadow:0 0 0 4px #a8ff6430}
+.result{background:linear-gradient(120deg,#ecffe4,#e7fff9);border:1px solid #c7f7d2;border-radius:17px}.result .eyebrow{color:#346e56}.result strong{color:#22214e;font-family:'Space Grotesk',sans-serif;font-size:1.35rem}
+input,textarea,select{border-radius:12px;border:1.5px solid #ddd4f3;background:#fdfcff}input[type=checkbox]{accent-color:#6b36ed}.tag{background:#eee9ff;color:#4a2d95}.metric{background:#f0ebff;border:1px solid #e4d9ff;border-radius:15px}.metric b{color:#612bdb;font-family:'Space Grotesk',sans-serif}.section-note{background:#f0ffec;border-left-color:#91db45}.video-box{background:#faf8ff;border-color:#bcb0e8}.list li{border-color:#e9e3f7}progress{accent-color:#6b36ed}footer{padding:12px 0 22px}
+@media(max-width:780px){header{padding-top:32px;padding-bottom:38px}header:before{width:230px;height:230px;right:-130px;top:-100px;border-width:40px}header:after{display:none}.tabs{padding:6px}.tabs button{min-width:calc(50% - 7px);font-size:.83rem}.card{padding:18px}h1{font-size:clamp(3rem,13vw,5rem)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+.hero-logo{display:inline-flex;width:clamp(70px,10vw,116px);height:clamp(66px,9.5vw,108px);vertical-align:middle;margin-left:16px;transform:rotate(-5deg);filter:drop-shadow(0 9px 13px #08002a55)}.hero-logo svg{width:100%;height:100%;display:block}@media(max-width:540px){.hero-logo{width:66px;height:62px;margin-left:8px}}
+
+/* BeMyVoice visual alignment with approved reference — functional controls preserved */
+:root{--navy:#210858;--ink:#101342;--muted:#51547e;--teal:#6800d7;--line:#ded8fa;--bg:#5a15cf}
+body{background:radial-gradient(ellipse at 85% 98%,#ed00d9 0,transparent 31%),radial-gradient(ellipse at 0% 85%,#803bff 0,transparent 36%),linear-gradient(135deg,#4811a9,#251060 46%,#6900d8);min-height:100vh;color:#12113c}
+.bm-hero{padding:20px 28px 22px;overflow:hidden;background:radial-gradient(circle at 0% 0%,#7805b9,transparent 34%),linear-gradient(110deg,#27045f,#130c43 72%,#40127f);position:relative}
+.bm-hero:before{content:'';position:absolute;left:-90px;bottom:-130px;width:280px;height:230px;background:linear-gradient(90deg,#c259ff,#6528fa);border-radius:50%;transform:rotate(-25deg);opacity:.8}
+.bm-hero:after{content:'';position:absolute;right:-90px;bottom:-155px;width:340px;height:245px;background:linear-gradient(100deg,#a336db,#08dce5);border-radius:50%;opacity:.75}
+.bm-hero-inner{position:relative;z-index:2;max-width:1440px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 28px}
+.bm-brand{display:flex;align-items:center;gap:20px;min-width:0}.bm-brand-logo{width:clamp(112px,13vw,180px);flex-shrink:0;filter:drop-shadow(0 7px 12px #16004555)}.bm-brand-logo svg{display:block;width:100%;height:auto}
+.bm-brand-type h1{font-size:clamp(2.5rem,6.4vw,5.5rem);letter-spacing:-.065em;margin:0;line-height:1;color:#fff;white-space:nowrap}.bm-brand-type h1 span{color:#00e5ee}.bm-subbrand{font-size:clamp(.78rem,1.4vw,1.25rem);letter-spacing:.13em;text-align:center;font-weight:800;color:#fff;margin-top:8px;white-space:nowrap}
+.bm-ribbons{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-weight:900;font-size:clamp(1rem,2.1vw,1.8rem);line-height:1.2;transform:rotate(-4deg)}.bm-ribbon-lime,.bm-ribbon-pink{padding:8px 18px;border-radius:20px 9px 22px 9px;white-space:nowrap}.bm-ribbon-lime{background:#b6ff16;color:#100a3b}.bm-ribbon-pink{background:#f000a8;color:#fff;margin-right:-18px}
+.bm-hero-description{grid-column:1/-1;max-width:none!important;text-align:center;margin:0!important;color:#fff!important;font-size:clamp(.95rem,1.5vw,1.3rem)!important;line-height:1.45}
+main{max-width:1480px;margin:0 auto;padding:0 24px 45px}.notice{display:flex;align-items:center;gap:16px;background:#fff3dc;border:0;border-radius:22px;padding:16px 24px;margin:16px 0 22px;color:#14133d;font-size:1rem;box-shadow:0 3px 8px #110a3a20}.bm-info-icon{font-size:2.4rem;color:#c77c39;line-height:1;flex-shrink:0}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.tabs .tab{min-height:68px;background:linear-gradient(160deg,#7042bc,#38206f);border:1px solid #a38bd5;color:white;border-radius:18px;font-weight:800;font-size:clamp(.8rem,1.3vw,1.15rem);box-shadow:inset 0 1px 2px #ffffff50,0 5px 10px #10063a35}.tabs .tab.active{background:#00e1e8;color:#14133d;border-color:#00e1e8}.bm-tab-icon{font-size:1.55em;margin-right:12px;vertical-align:middle;font-weight:500}
+.grid{grid-template-columns:1.1fr 1fr;gap:18px}.card{background:#fcfaff;border:0;border-radius:24px;padding:22px;box-shadow:0 10px 25px #1a06572b;margin-bottom:18px}.card h2{font-size:clamp(1.2rem,2vw,1.8rem);letter-spacing:-.035em;display:flex;align-items:center;gap:12px;margin-bottom:3px}.bm-heading-icon{display:inline-grid;place-items:center;background:#b2ff21;color:#180d46;width:50px;height:50px;border-radius:16px;font-size:1.5rem}.bm-heading-teal{background:#d5fbf3;color:#007e75}
+.camera{aspect-ratio:1.5/1;background:radial-gradient(ellipse at 65% 40%,#5232a5,#15143c 65%);border-radius:20px;margin-top:12px;border:1px solid #d9cff9}.bm-camera-frame{position:absolute;inset:20px;pointer-events:none;z-index:2}.bm-camera-frame i{position:absolute;width:36px;height:36px;border:4px solid #a8ff23}.bm-camera-frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.bm-camera-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}.bm-camera-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 12px}.bm-camera-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 12px 0}.bm-mediapipe-chip{position:absolute;top:16px;right:16px;z-index:3;background:#1b124fdd;color:white;border-radius:18px;padding:6px 12px;font-weight:700;font-size:.83rem}.placeholder{font-weight:700;color:#e6dfff}.camera:has(video[srcObject]) .placeholder{display:none}
+.actions button{padding:12px 20px;border-radius:16px}.actions .primary,.primary{background:#f400a7;color:white}.actions button:not(.primary){background:#e9e8f7;color:#151346}.result{background:#e2faf3;border-radius:19px;padding:20px;margin-top:16px}.result strong{font-size:1.5rem}.result .eyebrow{color:#007d73}.muted{color:#4d5077}
+input,textarea,select{border-color:#d8d1f4;border-radius:13px}.section-note{border-left-color:#6c1be4;background:#f1ecff}.metric{background:#f0edff}
+@media(max-width:980px){.bm-hero-inner{grid-template-columns:1fr}.bm-ribbons{align-items:flex-start;justify-self:center;flex-direction:row;flex-wrap:wrap;transform:rotate(-2deg)}.bm-ribbon-pink{margin-right:0}.tabs{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:600px){.bm-hero{padding:20px 14px}.bm-brand{gap:8px}.bm-brand-logo{width:78px}.bm-brand-type h1{font-size:clamp(2rem,9vw,3.4rem)}.bm-subbrand{font-size:.65rem;letter-spacing:.05em}.bm-ribbons{font-size:.85rem}.bm-ribbon-lime,.bm-ribbon-pink{padding:7px 9px}.bm-hero-description br{display:none}main{padding:0 12px 30px}.tabs{gap:8px}.tabs .tab{min-height:64px;padding:10px 5px}.bm-tab-icon{display:block;margin:0}.card{padding:15px}.notice{padding:13px;gap:8px;font-size:.85rem}.bm-info-icon{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<header class="bm-hero"><div class="bm-hero-inner"><div class="bm-brand"><div class="bm-brand-logo" role="img" aria-label="Dos personas comunicándose"><svg viewBox="0 0 120 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="bmLogoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff79c9"/><stop offset=".55" stop-color="#8d5bff"/><stop offset="1" stop-color="#00e3e6"/></linearGradient></defs><path d="M26 89 C11 76 8 59 13 41 C21 13 50 6 76 12 C102 18 113 43 105 67 C99 90 73 103 47 97 L21 105 Z" fill="none" stroke="url(#bmLogoGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 30 C24 34 23 46 28 54 C31 59 34 61 32 65 C30 68 26 70 24 74 C31 79 44 82 54 80 C53 71 47 67 42 64 L41 58 C48 53 48 43 45 36 C43 32 40 30 37 30Z" fill="#fff"/><path d="M84 27 C96 32 98 45 93 53 C90 58 87 60 89 64 C91 68 96 70 98 74 C91 79 79 82 69 80 C70 71 76 67 81 64 L81 58 C75 53 75 43 78 35 C80 30 82 28 84 27Z" fill="#00e3e6"/><path d="M53 49 Q60 55 53 61 M61 43 Q72 55 61 67 M69 38 Q83 55 69 72" fill="none" stroke="#baff65" stroke-width="3.6" stroke-linecap="round"/></svg></div><div class="bm-brand-type"><h1>BeMy<span>Voice</span></h1><div class="bm-subbrand">— B A B E L &nbsp; P r o j e c t —</div></div></div><div class="bm-ribbons"><div class="bm-ribbon-lime">Tecnología + Inclusión</div><div class="bm-ribbon-pink">Comunicación sin barreras</div></div><p class="bm-hero-description">Una plataforma para explorar el reconocimiento de señas y crear datos en Lengua de Señas Ecuatoriana (LSEC)<br>con inteligencia artificial y MediaPipe.</p></div></header>
+<main>
+  <div class="notice"><span class="bm-info-icon" aria-hidden="true">ⓘ</span><div><strong>Transparencia:</strong> este prototipo <strong>no incluye un modelo entrenado de LSEC</strong>. MediaPipe detecta puntos de referencia de la mano; no sabe por sí solo qué significa una seña. La función de cámara sirve para inspeccionar y recopilar muestras etiquetadas con consentimiento. No usar para emergencias ni como intérprete oficial.</div></div>
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab active" data-panel="translate"><span class="bm-tab-icon">▣</span> Señas → texto/voz</button>
+    <button class="tab" data-panel="text"><span class="bm-tab-icon">T</span> Texto → seña</button>
+    <button class="tab" data-panel="data"><span class="bm-tab-icon">▤</span> Laboratorio de datos</button>
+    <button class="tab" data-panel="plan"><span class="bm-tab-icon">♧</span> Arquitectura y datos</button>
+  </nav>
+
+  <section id="translate" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="bm-heading-icon">♧</span> Captura de movimiento</h2>
+        <p class="muted">Detecta hasta dos manos y muestra sus puntos de referencia. La inferencia se ejecuta en el navegador tras descargar la biblioteca y el modelo.</p>
+        <div class="camera"><div class="bm-camera-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="bm-mediapipe-chip">✥ MediaPipe</span><video id="video" autoplay playsinline muted></video><canvas id="overlay"></canvas><div id="camPlaceholder" class="placeholder">Cámara apagada<br>Actívala para iniciar la detección de manos.</div></div>
+        <div class="status"><span class="dot" id="camDot"></span><span id="camStatus" aria-live="polite">Cámara apagada</span></div>
+        <div class="actions"><button class="primary" id="startCam">▣ &nbsp; Activar cámara</button><button id="stopCam" disabled>Ⅱ &nbsp; Apagar cámara</button></div>
+        <div class="result" aria-live="polite"><span class="eyebrow">Resultado de reconocimiento · LSEC experimental</span><strong id="prediction">Modelo LSEC no instalado</strong><span id="predictionHelp" class="muted">La detección de puntos no equivale a una traducción. Primero se necesita un corpus etiquetado y un modelo validado.</span></div>
+      </div>
+      <div class="card">
+        <h2><span class="bm-heading-icon bm-heading-teal">◎</span> Resultado de reconocimiento</h2>
+        <p class="muted">Mientras se construye el modelo LSEC, puedes usar el canal de texto para conversar con una persona oyente.</p>
+        <label for="outText">Texto de salida</label><textarea id="outText" placeholder="La traducción aparecerá aquí cuando exista un modelo LSEC validado. También puedes escribir un mensaje."></textarea>
+        <div class="actions"><button class="primary" id="speak">Leer en voz alta</button><button id="copyText">Copiar texto</button><button id="clearText">Limpiar</button></div>
+        <h3>Entrada de voz a texto</h3><p class="muted">Funciona solo si el navegador dispone de reconocimiento de voz; puede enviar audio a servicios del proveedor del navegador.</p>
+        <div class="actions"><button class="primary" id="dictate">Iniciar dictado</button><button id="stopDictate" disabled>Detener dictado</button></div><p id="speechStatus" class="status" aria-live="polite">Dictado no iniciado.</p>
+        <div class="section-note"><strong>Próximo paso:</strong> conectar aquí el modelo secuencial entrenado con ejemplos de LSEC, con umbral de confianza, opción de abstención y corrección humana.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="text" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>Texto → representación de seña</h2>
+        <p class="muted">Busca una entrada del catálogo local. Solo se mostrarán señas con un recurso añadido y revisado por una persona competente en LSEC.</p>
+        <label for="searchSign">Escribe una palabra o frase</label><input id="searchSign" placeholder="Ej.: hola, gracias, ayuda">
+        <div class="actions"><button class="primary" id="findSign">Buscar en catálogo</button><button id="showAll">Ver catálogo</button></div>
+        <div id="signResult" class="video-box" aria-live="polite">El catálogo inicial está vacío para evitar inventar señas o usar gestos genéricos como si fueran LSEC.</div>
+      </div>
+      <div class="card">
+        <h2>Administrar catálogo de señas</h2>
+        <p class="muted">Añade recursos revisados por signantes o intérpretes de LSEC. Los videos pueden ser archivos propios seleccionados desde tu dispositivo o una URL accesible.</p>
+        <label for="signLabel">Palabra / concepto en español</label><input id="signLabel" placeholder="Ej.: buenos días">
+        <label for="signDescription">Notas lingüísticas (opcional)</label><textarea id="signDescription" placeholder="Variantes, contexto, región, configuración o notas de validación"></textarea>
+        <div class="two"><div><label for="signUrl">URL de video (opcional)</label><input id="signUrl" placeholder="https://…/sena.mp4"></div><div><label for="signFile">O seleccionar video</label><input id="signFile" type="file" accept="video/*"></div></div>
+        <label><input type="checkbox" id="signReviewed" style="width:auto;margin-right:7px">Este recurso fue validado por una persona competente en LSEC.</label>
+        <div class="actions"><button class="primary" id="addSign">Añadir al catálogo</button><button id="exportCatalog">Exportar catálogo JSON</button><button id="importCatalogBtn">Importar catálogo</button><input id="importCatalog" type="file" accept=".json,application/json" hidden></div>
+        <ul id="catalogList" class="list"><li><span>Sin entradas todavía.</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="data" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>Recolectar ejemplos etiquetados</h2>
+        <p class="muted">Graba una secuencia corta de puntos de referencia para una seña acordada con la comunidad. No se guarda video; se guardan landmarks y la etiqueta escrita. Esta colección es para experimentación, no para uso clínico ni traducción real.</p>
+        <label for="sampleLabel">Etiqueta exacta de la seña (glosa acordada)</label><input id="sampleLabel" placeholder="Ej.: HOLA_01">
+        <div class="two"><div><label for="signerCode">Código anónimo del signante</label><input id="signerCode" placeholder="Ej.: P001"></div><div><label for="sampleContext">Contexto / variante</label><input id="sampleContext" placeholder="Ej.: interior, cámara frontal"></div></div>
+        <label><input type="checkbox" id="consent" style="width:auto;margin-right:7px">Tengo consentimiento informado para recolectar esta muestra y usarla con el fin descrito.</label>
+        <div class="actions"><button class="primary" id="recordSample" disabled>Capturar secuencia (2,5 s)</button><button id="exportDataset">Exportar dataset JSON</button><button id="importDatasetBtn">Importar dataset</button><input id="importDataset" type="file" accept=".json,application/json" hidden></div>
+        <p id="recordStatus" class="status" aria-live="polite">Activa la cámara y completa la etiqueta y el consentimiento.</p>
+      </div>
+      <div class="card">
+        <h2>Probar reconocimiento con corpus JSON</h2>
+        <p class="muted">Carga el corpus exportado (incluido el de 3 palabras). Se construyen referencias de movimiento en memoria para una <strong>comparación experimental</strong>; no es un modelo neuronal entrenado ni una traducción validada. Con una sola grabación por palabra los resultados pueden ser incorrectos.</p>
+        <label for="recognitionCorpus">Cargar corpus de landmarks (.json)</label><input id="recognitionCorpus" type="file" accept=".json,application/json">
+        <p id="recognitionStatus" class="status" aria-live="polite">Ningún corpus cargado.</p>
+        <label for="recognitionWindow">Ventana de observación</label><select id="recognitionWindow"><option value="3000">3 segundos</option><option value="6000" selected>6 segundos (recomendado para pruebas)</option><option value="9000">9 segundos</option><option value="12000">12 segundos</option></select><div class="actions"><button class="primary" id="compareMovement" disabled>Comparar últimos 6 segundos de cámara</button><button id="clearRecognition">Desactivar referencias</button></div>
+        <label><input type="checkbox" id="autoRecognition" style="width:auto;margin-right:7px">Comparar automáticamente cada 6 segundos (experimental)</label>
+        <p class="muted">Para probar: carga el JSON, abre «Señas → texto/voz», activa la cámara, realiza una seña y pulsa «Comparar». Solo se mostrará una posible coincidencia si supera un filtro conservador. No se reproduce voz automáticamente.</p>
+      </div>
+      <div class="card">
+        <h2>Convertir videos a landmarks · Corpus LSEC</h2>
+        <p class="muted">Selecciona tus videos MP4 (o una carpeta). Se procesan <strong>localmente en el navegador</strong>, sin subirlos. Cada archivo produce una muestra etiquetada con el nombre del archivo; puedes corregir las etiquetas después. El procesamiento puede tardar varios minutos.</p>
+        <label for="batchVideos">Seleccionar múltiples videos</label><input id="batchVideos" type="file" accept="video/*,.mp4,.webm,.mov" multiple>
+        <label for="batchFolder">O seleccionar carpeta de videos (Chrome/Edge)</label><input id="batchFolder" type="file" accept="video/*,.mp4,.webm,.mov" webkitdirectory multiple>
+        <div class="two"><div><label for="batchFps">Fotogramas por segundo (muestreo)</label><select id="batchFps"><option value="5">5 fps (rápido)</option><option value="10" selected>10 fps (recomendado para prueba)</option><option value="15">15 fps</option><option value="25">25 fps (más detalle)</option></select></div><div><label for="batchSigner">Signante / fuente (seudónimo)</label><input id="batchSigner" value="PUCE_DESCONOCIDO" placeholder="Ej.: P001"></div></div>
+        <label><input type="checkbox" id="batchRights" style="width:auto;margin-right:7px">Confirmo que he verificado los permisos para transformar estos videos y usarlos en investigación o entrenamiento.</label>
+        <div class="actions"><button class="primary" id="processBatch">Extraer landmarks</button><button id="cancelBatch" disabled>Detener procesamiento</button><button id="exportBatch">Exportar corpus JSON</button></div>
+        <progress id="batchProgress" max="100" value="0" style="width:100%;height:17px"></progress>
+        <p id="batchStatus" class="status" role="status" aria-live="polite">Sin videos seleccionados.</p>
+        <div class="metrics"><div class="metric"><b id="batchDone">0</b><small>Procesados</small></div><div class="metric"><b id="batchValid">0</b><small>Con manos</small></div><div class="metric"><b id="batchErrors">0</b><small>Sin detección / error</small></div></div>
+        <p class="muted">Los videos sin detección se conservan como muestras pendientes de revisión. Las etiquetas provienen del nombre del archivo y <strong>no se consideran validadas</strong>. La app no entrena aún un clasificador.</p>
+      </div>
+      <div class="card">
+        <h2>Dataset de esta sesión</h2>
+        <div class="metrics"><div class="metric"><b id="sampleCount">0</b><small>Muestras</small></div><div class="metric"><b id="classCount">0</b><small>Etiquetas</small></div><div class="metric"><b id="frameCount">0</b><small>Frames guardados</small></div></div>
+        <h3>Muestras recolectadas</h3><ul id="sampleList" class="list"><li><span>Aún no hay muestras.</span></li></ul>
+        <div class="actions"><button id="clearDataset" class="danger">Borrar dataset de sesión</button></div>
+        <p class="muted">Exporta el JSON y consérvalo en un repositorio con acceso controlado. El código del signante debe ser seudónimo y no incluir nombres ni datos identificativos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan" class="panel">
+    <div class="card">
+      <h2>Arquitectura viable recomendada</h2>
+      <div class="section-note">La app web puede compartir interfaz entre escritorio y móvil. El detector de landmarks corre en el dispositivo; el modelo lingüístico LSEC se incorpora cuando haya datos y evaluación suficientes.</div>
+      <ol class="checklist">
+        <li><strong>Cliente web adaptable / PWA:</strong> interfaz móvil primero, permisos explícitos, cámara, texto, síntesis de voz, catálogo de señas y operación de baja conectividad para recursos previamente descargados.</li>
+        <li><strong>Percepción visual:</strong> MediaPipe Hand Landmarker para landmarks de manos; evaluar Holistic Landmarker (manos, pose y rostro) porque la lengua de señas puede depender de expresiones faciales, postura y espacio.</li>
+        <li><strong>Preprocesamiento:</strong> normalización relativa a la muñeca y escala de la mano, orientación, dos manos, secuencias temporales, tratamiento de frames perdidos y metadatos de calidad.</li>
+        <li><strong>Modelo LSEC:</strong> primera etapa de reconocimiento de vocabulario limitado con secuencias (por ejemplo, TCN, LSTM/GRU o Transformer temporal); después, si hay corpus y anotación lingüística suficiente, explorar reconocimiento continuo y traducción a español. No equiparar clasificación de palabras con traducción de oraciones.</li>
+        <li><strong>Servicio opcional:</strong> API para versiones de modelo, autenticación de anotadores, gestión de consentimientos, revisión de glosas y métricas. No enviar video ni landmarks al servidor por defecto; ofrecer subida solo con consentimiento y propósito explícito.</li>
+        <li><strong>Salida:</strong> texto y voz para señas reconocidas con confianza suficiente; si hay ambigüedad, mostrar «No estoy seguro» y pedir repetición. Texto → seña debe usar clips validados o un avatar basado en datos lingüísticos, nunca animar palabras españolas de forma improvisada.</li>
+      </ol>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Datos necesarios</h2><ul class="checklist">
+        <li>Definir alcance con comunidad LSEC: vocabulario, variantes regionales y contexto de uso.</li>
+        <li>Videos consentidos de múltiples signantes, ambos lados de la cámara, distintas edades adultas, tonos de piel, ropa, fondos e iluminación.</li>
+        <li>Etiquetas revisadas por expertos LSEC; registrar glosa, significado, contexto, variante, mano dominante y calidad de la muestra.</li>
+        <li>Ejemplos negativos y señas parecidas para medir confusiones; muestras de movimientos naturales que no sean señas.</li>
+        <li>Separar entrenamiento, validación y prueba por persona signante, no por fotogramas del mismo video.</li>
+      </ul></div>
+      <div class="card"><h2>Entrenamiento y validación</h2><ul class="checklist">
+        <li>Empezar con un vocabulario pequeño y útil, priorizado por personas sordas.</li>
+        <li>Recolectar múltiples repeticiones por seña y por signante; definir tamaño según variabilidad y curvas de aprendizaje, no una cifra arbitraria.</li>
+        <li>Comparar baseline de landmarks con modelo temporal; para señas no manuales, añadir rostro y pose.</li>
+        <li>Medir precisión, recall y F1 por clase, matriz de confusión, tasa de abstención y desempeño por signante/condición.</li>
+        <li>Validación independiente por signantes de LSEC; registrar errores y no publicar como traductor hasta superar criterios de aceptación acordados.</li>
+      </ul></div>
+    </div>
+    <div class="card"><h2>Gobierno, privacidad y accesibilidad</h2><ul class="checklist">
+      <li>Consentimiento informado diferenciado para captura, investigación, entrenamiento y publicación; posibilidad de retirar muestras conforme al protocolo.</li>
+      <li>Minimización de datos, cifrado en tránsito y reposo si hay backend, permisos por rol, plazos de retención y eliminación documentada.</li>
+      <li>Revisar la normativa ecuatoriana aplicable de protección de datos y las autorizaciones éticas/institucionales necesarias antes de recolectar.</li>
+      <li>Co-diseñar con personas sordas y con discapacidad auditiva; probar comprensión, no solo métricas del modelo.</li>
+      <li>No prometer traducción exacta, no usar como único canal en emergencias y permitir corregir cualquier salida automática.</li>
+    </ul></div>
+  </section>
+  <footer>BeMyVoice · Prototipo educativo. La cámara y el dictado requieren permisos; el acceso a cámara necesita HTTPS o localhost. MediaPipe y sus modelos se descargan desde CDN al iniciar. Los datos de muestra permanecen en memoria hasta exportarlos o cerrar/recargar la página. No hay un modelo LSEC preentrenado en esta entrega.</footer>
+</main>
+<script type="module">
+import { FilesetResolver, HandLandmarker, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const $=id=>document.getElementById(id);
+let stream=null, handLandmarker=null, raf=0, lastTime=-1, latestFrame=null, recording=false, recordingFrames=[], samples=[], catalog=[], localVideoUrl=null, dictation=null;
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.panel));}));
+function download(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function updateDataset(){
+ $("sampleCount").textContent=samples.length;
+ $("classCount").textContent=new Set(samples.map(s=>s.label)).size;
+ $("frameCount").textContent=samples.reduce((n,s)=>n+s.frames.length,0);
+ const ul=$("sampleList");ul.replaceChildren();
+ if(!samples.length){const li=document.createElement("li");li.textContent="Aún no hay muestras.";ul.append(li);return;}
+ samples.slice().reverse().forEach((s,i)=>{const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("small");left.textContent=`${s.label} · ${s.signerCode}`;right.textContent=`${s.frames.length} frames`;li.append(left,right);ul.append(li);});
+}
+function renderCatalog(){
+ const ul=$("catalogList");ul.replaceChildren();
+ if(!catalog.length){const li=document.createElement("li");li.textContent="Sin entradas todavía.";ul.append(li);return;}
+ catalog.forEach((s,i)=>{const li=document.createElement("li"),span=document.createElement("span"),small=document.createElement("small"),del=document.createElement("button");span.textContent=s.label;small.textContent=s.reviewed?"Validada":"Pendiente de validación";del.textContent="Eliminar";del.addEventListener("click",()=>{catalog.splice(i,1);renderCatalog();});li.append(span,small,del);ul.append(li);});
+}
+function showSign(query){
+ const found=catalog.find(s=>s.label.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es")) && s.reviewed);
+ const box=$("signResult");box.replaceChildren();
+ if(!query){box.textContent="Escribe un concepto para buscar en el catálogo.";return;}
+ if(!found){box.textContent="No hay una seña validada en el catálogo para ese concepto. No se generará una seña inventada.";return;}
+ const title=document.createElement("strong");title.textContent=found.label;box.append(title);
+ if(found.fileData){const v=document.createElement("video");v.src=found.fileData;v.controls=true;v.playsInline=true;box.append(v);}
+ else if(found.url){if(found.url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)){const v=document.createElement("video");v.src=found.url;v.controls=true;v.playsInline=true;box.append(v);}else{const a=document.createElement("a");a.href=found.url;a.target="_blank";a.rel="noopener";a.textContent="Abrir recurso de seña";box.append(a);}}
+ if(found.notes){const p=document.createElement("p");p.textContent=found.notes;box.append(p);}
+}
+$("findSign").addEventListener("click",()=>showSign($("searchSign").value.trim()));
+$("showAll").addEventListener("click",()=>{const box=$("signResult");box.replaceChildren();if(!catalog.length){box.textContent="Catálogo vacío: añade recursos validados por la comunidad LSEC.";return;}catalog.forEach(s=>{const p=document.createElement("p");p.textContent=`${s.label} — ${s.reviewed?"validada":"pendiente de validación"}`;box.append(p);});});
+$("addSign").addEventListener("click",async()=>{
+ const label=$("signLabel").value.trim();if(!label){alert("Escribe el concepto.");return;}
+ const file=$("signFile").files[0];let fileData=null;
+ if(file){if(file.size>30*1024*1024){alert("Para este prototipo, selecciona un video menor de 30 MB o usa una URL.");return;}fileData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+ if(!$("signReviewed").checked&&!fileData&&!$("signUrl").value.trim()){alert("Añade un recurso y, para que aparezca como seña, marca validación solo si realmente fue revisado por una persona competente en LSEC.");return;}
+ catalog.push({label,notes:$("signDescription").value.trim(),url:$("signUrl").value.trim(),fileData,reviewed:$("signReviewed").checked,createdAt:new Date().toISOString()});
+ $("signLabel").value="";$("signDescription").value="";$("signUrl").value="";$("signFile").value="";$("signReviewed").checked=false;renderCatalog();
+});
+$("exportCatalog").addEventListener("click",()=>download("bemyvoice_catalogo_lsec.json",{schemaVersion:1,language:"LSEC",entries:catalog}));
+$("importCatalogBtn").addEventListener("click",()=>$("importCatalog").click());
+$("importCatalog").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.entries;if(!Array.isArray(arr))throw Error("Formato no válido");catalog=arr;renderCatalog();}catch(err){alert("No se pudo importar el catálogo: "+err.message);}e.target.value="";});
+async function setupLandmarker(){
+ if(handLandmarker)return handLandmarker;
+ $("camStatus").textContent="Cargando MediaPipe…";
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+ return handLandmarker;
+}
+function drawResult(result){
+ const canvas=$("overlay"),video=$("video"),ctx=canvas.getContext("2d");
+ if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight;}
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ const draw=new DrawingUtils(ctx);
+ for(const landmarks of result.landmarks||[]){draw.drawConnectors(landmarks,HandLandmarker.HAND_CONNECTIONS,{color:"#67e8d4",lineWidth:3});draw.drawLandmarks(landmarks,{color:"#f6c453",lineWidth:1,radius:3});}
+}
+function normalizedFeatures(result){
+ // Export all detected hand landmarks in normalized image coordinates; training pipeline must perform its own validated normalization.
+ return (result.landmarks||[]).map((hand,i)=>({handIndex:i,points:hand.map(p=>[+p.x.toFixed(5),+p.y.toFixed(5),+(p.z||0).toFixed(5)])}));
+}
+$("startCam").addEventListener("click",async()=>{
+ $("startCam").disabled=true;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("El navegador no ofrece acceso a la cámara. Usa HTTPS o localhost.");
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});$("video").srcObject=stream;await $("video").play();$("camPlaceholder").hidden=true;
+  await setupLandmarker();$("camDot").classList.add("on");$("stopCam").disabled=false;$("camStatus").textContent="Cámara activa · landmarks, no traducción";
+  const loop=()=>{if(!stream)return;if($("video").readyState>=2&&$("video").currentTime!==lastTime){const result=handLandmarker.detectForVideo($("video"),performance.now());drawResult(result);latestFrame=normalizedFeatures(result);if(referenceSequences.length){const now=performance.now();liveSequence.push({time:now,t:now,hands:latestFrame});liveSequence=liveSequence.filter(f=>now-f.time<=12500);if($("autoRecognition").checked&&now-lastAutoCompare>=Number($("recognitionWindow").value)){lastAutoCompare=now;compareLive();}}lastTime=$("video").currentTime;if(recording)recordingFrames.push({t:Math.round(performance.now()-recordStart),hands:latestFrame});if(!referenceSequences.length){$("prediction").textContent=latestFrame.length?`${latestFrame.length} mano(s) detectada(s)`:"No se detectan manos";$("predictionHelp").textContent="Solo se detectan puntos de referencia. No se ha interpretado el significado lingüístico de la seña.";}}raf=requestAnimationFrame(loop);};loop();
+ }catch(err){$("camStatus").textContent=err.message||"No se pudo iniciar la cámara.";if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}finally{$("startCam").disabled=false;}
+});
+// Reconocimiento experimental basado en distancia temporal entre secuencias, NO modelo validado.
+let referenceSequences=[], liveSequence=[], lastAutoCompare=0;
+function featureFrame(hands){
+ const valid=(hands||[]).filter(h=>Array.isArray(h.points)&&h.points.length===21);
+ // Orden espacial estable; no inferir lateralidad a partir de handIndex.
+ valid.sort((a,b)=>a.points[0][0]-b.points[0][0]);
+ const out=[];
+ for(let i=0;i<2;i++){
+  const h=valid[i];if(!h){out.push(...Array(64).fill(0));continue;}
+  const w=h.points[0];const span=Math.max(.035,Math.hypot(h.points[9][0]-w[0],h.points[9][1]-w[1]));
+  out.push(1);
+  for(const pt of h.points)out.push(Math.max(-5,Math.min(5,(pt[0]-w[0])/span)),Math.max(-5,Math.min(5,(pt[1]-w[1])/span)),Math.max(-5,Math.min(5,(pt[2]-w[2])/span)));
+ }
+ return out;
+}
+function sequenceFromFrames(frames){
+ const seq=(frames||[]).filter(f=>Array.isArray(f.hands)).map(f=>featureFrame(f.hands));
+ if(seq.length<8)return null;
+ // Muestreo equidistante en el tiempo de la secuencia, no por fotogramas individuales.
+ return Array.from({length:32},(_,i)=>seq[Math.round(i*(seq.length-1)/31)]);
+}
+function sequenceDistance(a,b){
+ let total=0, count=0;
+ for(let i=0;i<32;i++){
+  for(let j=0;j<128;j++){
+   const d=a[i][j]-b[i][j];total+=Math.min(d*d,16);count++;
+  }
+ }
+ return Math.sqrt(total/count);
+}
+function compareLive(){
+ if(!referenceSequences.length||!stream){$("predictionHelp").textContent="Carga el corpus y activa la cámara.";return;}
+ const now=performance.now();const duration=Number($("recognitionWindow").value);const windowFrames=liveSequence.filter(f=>now-f.time<=duration);
+ if(windowFrames.length<8||windowFrames.filter(f=>f.hands.length).length<6||windowFrames[windowFrames.length-1].time-windowFrames[0].time<duration*0.8){$("prediction").textContent="Movimiento insuficiente";$("predictionHelp").textContent="Mantén las manos dentro del encuadre y espera a completar la ventana seleccionada.";return;}
+ const live=sequenceFromFrames(windowFrames);if(!live)return;
+ const ranking=referenceSequences.map(r=>({label:r.label,d:sequenceDistance(live,r.seq)})).sort((a,b)=>a.d-b.d);
+ const best=ranking[0],next=ranking[1];
+ // Umbrales heurísticos: nunca equivalen a probabilidades ni precisión validada.
+ const accepted=best.d<0.32&&(!next||best.d<next.d*0.78);
+ $("prediction").textContent=accepted?`Posible seña: ${best.label}`:"Sin coincidencia fiable";
+ $("predictionHelp").textContent=`Prueba experimental · distancia ${best.d.toFixed(3)} (menor es más parecido). No equivale a una traducción ni a una probabilidad.`;
+ // No añadir al texto hablado sin confirmación humana.
+}
+$("recognitionWindow").addEventListener("change",()=>{const seconds=Number($("recognitionWindow").value)/1000;$("compareMovement").textContent=`Comparar últimos ${seconds} segundos de cámara`;$("autoRecognition").parentElement.lastChild.textContent=`Comparar automáticamente cada ${seconds} segundos (experimental)`;lastAutoCompare=performance.now();});
+$("recognitionCorpus").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());if(d.language!=="LSEC"||d.dataType!=="mediapipe-hand-landmarks"||!Array.isArray(d.samples))throw Error("Se requiere un corpus LSEC con samples y frames.");
+  const refs=d.samples.map(s=>({label:String(s.label||"").trim(),seq:sequenceFromFrames(s.frames)})).filter(r=>r.label&&r.seq);
+  if(!refs.length)throw Error("No hay secuencias válidas con al menos 8 frames.");
+  referenceSequences=refs;const labels=[...new Set(refs.map(r=>r.label))];
+  $("recognitionStatus").textContent=`${refs.length} secuencias y ${labels.length} etiquetas cargadas: ${labels.join(", ")}. Comparador experimental listo.`;
+  $("compareMovement").disabled=false;
+  $("prediction").textContent="Referencias cargadas · inicia una prueba";
+ }catch(err){$("recognitionStatus").textContent="Error: "+err.message;}
+});
+$("compareMovement").addEventListener("click",compareLive);
+$("clearRecognition").addEventListener("click",()=>{referenceSequences=[];liveSequence=[];$("recognitionCorpus").value="";$("autoRecognition").checked=false;$("compareMovement").disabled=true;$("recognitionStatus").textContent="Referencias desactivadas.";});
+let recordStart=0;
+$("stopCam").addEventListener("click",()=>{if(raf)cancelAnimationFrame(raf);raf=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;liveSequence=[];const c=$("overlay").getContext("2d");c.clearRect(0,0,$("overlay").width,$("overlay").height);$("camPlaceholder").hidden=false;$("camDot").classList.remove("on");$("camStatus").textContent="Cámara apagada";$("stopCam").disabled=true;$("prediction").textContent="Modelo LSEC no instalado";$("predictionHelp").textContent="La detección de puntos no equivale a una traducción.";});
+function validateRecord(){ $("recordSample").disabled=!(stream&&$("sampleLabel").value.trim()&&$("signerCode").value.trim()&&$("consent").checked&&!recording); }
+["sampleLabel","signerCode","consent"].forEach(id=>$(id).addEventListener("input",validateRecord));$("consent").addEventListener("change",validateRecord);
+$("recordSample").addEventListener("click",()=>{
+ if(!stream||!$("consent").checked)return;
+ recording=true;recordingFrames=[];recordStart=performance.now();$("recordSample").disabled=true;$("recordStatus").textContent="Grabando landmarks durante 2,5 segundos… mantén la seña en movimiento natural.";
+ setTimeout(()=>{recording=false;const label=$("sampleLabel").value.trim();if(recordingFrames.length<5){$("recordStatus").textContent="Muestra descartada: se capturaron muy pocos frames. Intenta de nuevo.";validateRecord();return;}
+ samples.push({label,signerCode:$("signerCode").value.trim(),context:$("sampleContext").value.trim(),consent:true,consentVersion:"prototipo-1",createdAt:new Date().toISOString(),durationMs:2500,frames:recordingFrames});updateDataset();$("recordStatus").textContent=`Muestra guardada: ${label}, ${recordingFrames.length} frames. Exporta el dataset para revisión y entrenamiento.`;$("sampleLabel").value="";validateRecord();},2500);
+});
+$("exportDataset").addEventListener("click",()=>{if(!samples.length){alert("Todavía no hay muestras para exportar.");return;}download("senaconecta_dataset_lsec.json",{schemaVersion:1,language:"LSEC",dataType:"mediapipe-hand-landmarks",notice:"Datos de investigación; no son un modelo de traducción.",samples});});
+$("importDatasetBtn").addEventListener("click",()=>$("importDataset").click());
+$("importDataset").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d.samples;if(!Array.isArray(arr))throw Error("Formato no válido");samples=samples.concat(arr);updateDataset();$("recordStatus").textContent="Dataset importado. Revisa etiquetas, consentimientos y calidad antes de entrenar.";}catch(err){alert("No se pudo importar: "+err.message);}e.target.value="";});
+$("clearDataset").addEventListener("click",()=>{if(confirm("¿Borrar todas las muestras de la sesión? Esta acción no se puede deshacer.")){samples=[];updateDataset();}});
+$("speak").addEventListener("click",()=>{const t=$("outText").value.trim();if(!t)return;if(!("speechSynthesis"in window)){alert("Este navegador no admite lectura en voz alta.");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-EC";speechSynthesis.speak(u);});
+$("copyText").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("outText").value);}catch{$("outText").select();document.execCommand("copy");}});
+$("clearText").addEventListener("click",()=>$("outText").value="");
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){dictation=new SR();dictation.lang="es-EC";dictation.continuous=true;dictation.interimResults=true;dictation.onstart=()=>{$("speechStatus").textContent="Escuchando…";$("dictate").disabled=true;$("stopDictate").disabled=false;};dictation.onresult=e=>{let finals="",interim="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finals+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}if(finals)$("outText").value+=($("outText").value.trim()?" ":"")+finals;if(interim)$("speechStatus").textContent="Reconociendo: "+interim;};dictation.onerror=e=>$("speechStatus").textContent="Error de dictado: "+e.error;dictation.onend=()=>{$("dictate").disabled=false;$("stopDictate").disabled=true;if($("speechStatus").textContent==="Escuchando…")$("speechStatus").textContent="Dictado detenido.";};$("dictate").addEventListener("click",()=>{try{dictation.start();}catch{}});$("stopDictate").addEventListener("click",()=>dictation.stop());}else{$("dictate").disabled=true;$("speechStatus").textContent="Este navegador no admite voz a texto; prueba una versión reciente de Chrome o Edge.";}
+ // Conversión local de videos a muestras compatibles con samples[].frames[].hands[].points.
+ let batchBusy=false,batchCancel=false,batchProcessed=0,batchGood=0,batchBad=0;
+ const videoExt=/\.(mp4|webm|mov|m4v|ogg)$/i;
+ function batchFiles(){const all=[...$("batchVideos").files,...$("batchFolder").files].filter(f=>f.type.startsWith("video/")||videoExt.test(f.name));const seen=new Set();return all.filter(f=>{const k=[f.webkitRelativePath||f.name,f.size,f.lastModified].join("|");if(seen.has(k))return false;seen.add(k);return true;});}
+ function batchLabel(filename){return filename.replace(/\.[^.]+$/,'').replace(/^\s*\d+[.\s_-]+/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().toLocaleUpperCase('es');}
+ function updateBatchStats(){ $("batchDone").textContent=batchProcessed;$("batchValid").textContent=batchGood;$("batchErrors").textContent=batchBad; }
+ function loadMetadata(v){return new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Tiempo de carga agotado')),20000);v.onloadedmetadata=()=>{clearTimeout(timeout);resolve();};v.onerror=()=>{clearTimeout(timeout);reject(Error('No se pudo decodificar el video'));};});}
+ function seekVideo(v,t){return new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{v.removeEventListener('seeked',done);reject(Error('Tiempo de búsqueda agotado'));},12000);function done(){clearTimeout(timeout);resolve();}v.addEventListener('seeked',done,{once:true});v.currentTime=t;});}
+ async function extractVideo(file,fps){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  const url=URL.createObjectURL(file);
+  try{
+   const ready=loadMetadata(v);v.src=url;await ready;
+   if(!Number.isFinite(v.duration)||v.duration<=0)throw Error('Duración inválida');
+   const frames=[];const duration=v.duration;const count=Math.max(1,Math.ceil(duration*fps));
+   for(let j=0;j<count;j++){
+    if(batchCancel)throw Error('Cancelado');
+    const t=Math.min((j+.25)/fps,Math.max(0,duration-.02));
+    if(Math.abs(v.currentTime-t)>.005)await seekVideo(v,t);
+    // MediaPipe VIDEO exige timestamps crecientes; performance.now() se usa solo para inferencia.
+    const result=handLandmarker.detectForVideo(v,performance.now());
+    frames.push({t:Math.round(t*1000),hands:normalizedFeatures(result)});
+    if(j%10===0)await new Promise(r=>setTimeout(r,0));
+   }
+   return {frames,durationMs:Math.round(duration*1000),width:v.videoWidth,height:v.videoHeight};
+  }finally{v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url);}
+ }
+ $("processBatch").addEventListener('click',async()=>{
+  if(batchBusy)return;
+  const files=batchFiles();if(!files.length){alert('Selecciona videos MP4 o una carpeta.');return;}
+  if(!$("batchRights").checked){alert('Primero verifica y confirma los permisos de uso y transformación.');return;}
+  const fps=Number($("batchFps").value);batchBusy=true;batchCancel=false;batchProcessed=0;batchGood=0;batchBad=0;updateBatchStats();
+  $("processBatch").disabled=true;$("cancelBatch").disabled=false;$("batchProgress").value=0;
+  try{
+   await setupLandmarker();
+   for(const [i,file] of files.entries()){
+    if(batchCancel)break;
+    $("batchStatus").textContent=`Procesando ${i+1}/${files.length}: ${file.name}`;
+    try{
+     const extracted=await extractVideo(file,fps);
+     const detected=extracted.frames.filter(f=>f.hands.length).length;
+     const ratio=detected/extracted.frames.length;
+     samples.push({label:batchLabel(file.name),signerCode:$("batchSigner").value.trim()||'DESCONOCIDO',context:'Fuente: archivo local; etiqueta derivada del nombre; revisión lingüística pendiente',consent:null,consentVersion:null,createdAt:new Date().toISOString(),durationMs:extracted.durationMs,frames:extracted.frames,source:{type:'imported-video',filename:file.name,sourceCollection:'PUCE (declarado por usuario)',samplingFps:fps,width:extracted.width,height:extracted.height,reviewed:false,permissionStatus:'declarado-por-usuario',detectedFrameRatio:+ratio.toFixed(4),quality:ratio<.5?'review-required':'pending-review'}});
+     if(detected)batchGood++;else batchBad++;
+    }catch(err){if(batchCancel)break;batchBad++;console.warn('Video omitido',file.name,err);samples.push({label:batchLabel(file.name),signerCode:$("batchSigner").value.trim()||'DESCONOCIDO',context:'Error de extracción: '+err.message,consent:null,createdAt:new Date().toISOString(),durationMs:0,frames:[],source:{type:'imported-video',filename:file.name,reviewed:false,quality:'extraction-error'}});}
+    batchProcessed++;updateBatchStats();updateDataset();$("batchProgress").value=Math.round(batchProcessed/files.length*100);
+    await new Promise(r=>setTimeout(r,0));
+   }
+   $("batchStatus").textContent=batchCancel?`Detenido: ${batchProcessed}/${files.length}. Puedes exportar lo procesado.`:`Terminado: ${batchProcessed} videos. Revisa las muestras y exporta el corpus.`;
+  }catch(err){$("batchStatus").textContent='Error al iniciar MediaPipe: '+err.message;}
+  finally{batchBusy=false;$("processBatch").disabled=false;$("cancelBatch").disabled=true;}
+ });
+ $("cancelBatch").addEventListener('click',()=>{batchCancel=true;$("batchStatus").textContent='Deteniendo después del fotograma actual…';});
+ $("exportBatch").addEventListener('click',()=>{if(!samples.length){alert('No hay muestras para exportar.');return;}download('bemyvoice_corpus_lsec_landmarks.json',{schemaVersion:1,language:'LSEC',dataType:'mediapipe-hand-landmarks',notice:'Corpus sin validación lingüística; verificar permisos de origen, calidad y separación por signante antes de entrenar.',samples});});
+window.addEventListener("beforeunload",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());if(dictation)try{dictation.stop();}catch{};if(localVideoUrl)URL.revokeObjectURL(localVideoUrl);});
+</script>
+</body>
+</html>
